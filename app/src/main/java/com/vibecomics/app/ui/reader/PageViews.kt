@@ -228,7 +228,7 @@ fun PageImage(
     }
     val image = remember(bmp) { bmp.asImageBitmap() }
     val cropRect = remember(bmp, crop, path, index) {
-        if (crop) CropDetector.detect(bmp, "$path#$index") else CropDetector.FULL
+        if (crop) CropDetector.detect(bmp, "$path#$index#${bmp.width}x${bmp.height}") else CropDetector.FULL
     }
     val colorFilter = remember(filter, contrast) {
         colorMatrixFor(filter, contrast)?.let { ColorFilter.colorMatrix(ColorMatrix(it)) }

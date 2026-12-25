@@ -38,12 +38,36 @@ interface ComicSource : Closeable {
     suspend fun pageDimensions(index: Int): Pair<Int, Int>?
 }
 
+/**
+ * Compares archive entry paths segment-by-segment in natural order after normalizing backslashes,
+ * so "Ch1/01.jpg" always stays grouped with "Ch1/02.jpg" and never mixes with "Ch1-Extra/01.jpg".
+ */
+internal fun compareComicPaths(a: String?, b: String?): Int {
+    if (a === b) return 0
+    if (a == null) return -1
+    if (b == null) return 1
+    val pa = a.replace('\\', '/').trimStart('/').split('/')
+    val pb = b.replace('\\', '/').trimStart('/').split('/')
+    val minDir = minOf(pa.lastIndex, pb.lastIndex)
+    for (i in 0 until minDir) {
+        val cmp = NaturalOrder.compare(pa[i], pb[i])
+        if (cmp != 0) return cmp
+    }
+    if (pa.size != pb.size) {
+        val segCmp = NaturalOrder.compare(pa[minDir], pb[minDir])
+        if (segCmp != 0) return segCmp
+        return pa.size - pb.size
+    }
+    return NaturalOrder.compare(pa.last(), pb.last())
+}
+
 internal fun buildPages(names: List<String>): Pair<List<PageRef>, List<Chapter>> {
     val chapters = ArrayList<Chapter>()
     val pages = ArrayList<PageRef>(names.size)
     var lastDir: String? = null
     var chapterIndex = -1
-    names.forEachIndexed { idx, name ->
+    names.forEachIndexed { idx, rawName ->
+        val name = rawName.replace('\\', '/')
         val dir = name.substringBeforeLast('/', "")
         if (chapters.isEmpty() || dir != lastDir) {
             chapterIndex = chapters.size
@@ -85,7 +109,7 @@ class ZipComicSource(file: File) : ComicSource {
     init {
         entries = zip.entries().asSequence()
             .filter { !it.isDirectory && isImageName(it.name) && !isJunkEntry(it.name) }
-            .sortedWith { a, b -> NaturalOrder.compare(a.name, b.name) }
+            .sortedWith { a, b -> compareComicPaths(a.name, b.name) }
             .toList()
         val built = buildPages(entries.map { it.name })
         pages = built.first
@@ -125,7 +149,7 @@ class RarComicSource(file: File) : ComicSource {
                 val name = it.fileName ?: ""
                 !it.isDirectory && isImageName(name) && !isJunkEntry(name)
             }
-            .sortedWith { a, b -> NaturalOrder.compare(a.fileName, b.fileName) }
+            .sortedWith { a, b -> compareComicPaths(a.fileName, b.fileName) }
         val built = buildPages(headers.map { it.fileName })
         pages = built.first
         chapters = built.second

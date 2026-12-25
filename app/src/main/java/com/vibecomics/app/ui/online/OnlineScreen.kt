@@ -795,33 +795,44 @@ private fun OnlineHome(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         store.searchHistory.take(6).forEach { q ->
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .background(Color.White.copy(alpha = 0.04f))
-                                    .border(1.dp, Line, RoundedCornerShape(50))
-                                    .clickable {
-                                        input = q
-                                        submitted = q
-                                    }
-                                    .padding(start = 11.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                            Box(
+                                modifier = Modifier.heightIn(min = 48.dp),
+                                contentAlignment = Alignment.Center,
                             ) {
-                                Text(
-                                    text = q,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Ink.copy(alpha = 0.82f),
-                                    maxLines = 1,
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = t(Str.delete),
-                                    tint = Muted,
+                                Row(
                                     modifier = Modifier
-                                        .size(14.dp)
-                                        .clickable { store.removeSearch(q) },
-                                )
+                                        .heightIn(min = 34.dp)
+                                        .clip(RoundedCornerShape(50))
+                                        .background(Color.White.copy(alpha = 0.04f))
+                                        .border(1.dp, Line, RoundedCornerShape(50))
+                                        .clickable {
+                                            input = q
+                                            submitted = q
+                                        }
+                                        .padding(start = 12.dp, end = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = q,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Ink.copy(alpha = 0.82f),
+                                        maxLines = 1,
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(CircleShape)
+                                            .clickable { store.removeSearch(q) },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Close,
+                                            contentDescription = t(Str.delete),
+                                            tint = Muted,
+                                            modifier = Modifier.size(14.dp),
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -1969,15 +1980,23 @@ private fun SavedCard(
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(5.dp)
-                        .size(24.dp)
+                        .minimumInteractiveComponentSize()
+                        .size(48.dp)
                         .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.72f))
-                        .border(1.dp, LineStrong, CircleShape)
                         .clickable { onRemove() },
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.TopEnd,
                 ) {
-                    Icon(Icons.Rounded.Close, contentDescription = t(Str.removeFavoriteShort), tint = Ink, modifier = Modifier.size(14.dp))
+                    Box(
+                        modifier = Modifier
+                            .padding(5.dp)
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .background(Color.Black.copy(alpha = 0.72f))
+                            .border(1.dp, LineStrong, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Rounded.Close, contentDescription = t(Str.removeFavoriteShort), tint = Ink, modifier = Modifier.size(14.dp))
+                    }
                 }
             }
         }

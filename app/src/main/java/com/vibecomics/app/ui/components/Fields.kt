@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -22,6 +24,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,10 +70,11 @@ fun VibeSearchField(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 48.dp)
                     .clip(shape)
                     .background(Color.White.copy(alpha = 0.06f))
                     .border(1.dp, LineStrong, shape)
-                    .padding(horizontal = 16.dp, vertical = 13.dp),
+                    .padding(start = 16.dp, end = if (value.isNotEmpty()) 2.dp else 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Rounded.Search, null, tint = Muted, modifier = Modifier.size(18.dp))
@@ -82,15 +86,21 @@ fun VibeSearchField(
                     inner()
                 }
                 if (value.isNotEmpty()) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = null,
-                        tint = Muted,
+                    Box(
                         modifier = Modifier
-                            .size(18.dp)
-                            .clip(RoundedCornerShape(50))
+                            .minimumInteractiveComponentSize()
+                            .size(48.dp)
+                            .clip(CircleShape)
                             .clickable { onValueChange("") },
-                    )
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = com.vibecomics.app.core.t(com.vibecomics.app.core.Str.cancel),
+                            tint = Muted,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                 }
             }
         },

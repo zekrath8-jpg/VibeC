@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -740,9 +741,9 @@ fun SelectChip(
     icon: ImageVector? = null,
 ) {
     val shape = RoundedCornerShape(50)
-    val bg by animateFloatAsState(if (selected) 1f else 0f, tween(180), label = "chipBg")
     Row(
         modifier = modifier
+            .minimumInteractiveComponentSize()
             .shadow(
                 elevation = if (selected) 6.dp else 0.dp,
                 shape = shape,
@@ -768,7 +769,7 @@ fun SelectChip(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (selected) Color.White else if (bg > 0.5f) Ink else Muted,
+                tint = if (selected) Color.White else Muted,
                 modifier = Modifier.size(16.dp),
             )
             Spacer(Modifier.size(6.dp))
@@ -881,16 +882,6 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     actions: @Composable () -> Unit = {},
 ) {
-    val infinite = rememberInfiniteTransition(label = "emptyFloat")
-    val floatY by infinite.animateFloat(
-        initialValue = -4f,
-        targetValue = 4f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "floatY",
-    )
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -899,7 +890,6 @@ fun EmptyState(
             Box(
                 modifier = Modifier
                     .size(116.dp)
-                    .ambientBreath(minAlpha = 0.25f, maxAlpha = 0.72f, durationMs = 2600)
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(
@@ -910,7 +900,6 @@ fun EmptyState(
             Box(
                 modifier = Modifier
                     .size(86.dp)
-                    .graphicsLayer { translationY = floatY.dp.toPx() }
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(

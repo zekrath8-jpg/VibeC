@@ -257,7 +257,7 @@ object PageCache {
     private val missingPages = java.util.Collections.synchronizedMap(HashMap<String, Long>())
 
     fun peek(path: String, index: Int, w: Int, h: Int, enhance: Int = 0): Bitmap? =
-        mem.get(key(path, index, w, h, enhance))
+        mem.get(key(path, index, w, h, enhance))?.takeIf { !it.isRecycled }
 
     suspend fun load(source: ComicSource, path: String, index: Int, w: Int, h: Int, enhance: Int = 0): Bitmap? {
         val k = key(path, index, w, h, enhance)

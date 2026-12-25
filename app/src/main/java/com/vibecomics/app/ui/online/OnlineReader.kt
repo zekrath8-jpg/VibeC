@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -805,7 +806,14 @@ internal fun OnlineReader(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Text(t(Str.eyeComfort), style = MaterialTheme.typography.labelSmall, color = Muted, modifier = Modifier.width(68.dp))
+                            Text(
+                                t(Str.eyeComfort),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Muted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.widthIn(min = 54.dp, max = 82.dp),
+                            )
                             EyeTint.entries.forEach { mode ->
                                 val label = when (mode) {
                                     EyeTint.NONE -> t(Str.tintNone)
@@ -823,7 +831,14 @@ internal fun OnlineReader(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
-                                Text(t(Str.autoScroll), style = MaterialTheme.typography.labelSmall, color = Muted, modifier = Modifier.width(68.dp))
+                                Text(
+                                    t(Str.autoScroll),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Muted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.widthIn(min = 54.dp, max = 82.dp),
+                                )
                                 ScrollSpeed.entries.forEach { sp ->
                                     val label = when (sp) {
                                         ScrollSpeed.SLOW -> t(Str.speedSlow)
@@ -875,7 +890,14 @@ internal fun OnlineReader(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Text(t(Str.onlineTranslate), style = MaterialTheme.typography.labelSmall, color = Muted, modifier = Modifier.width(68.dp))
+                            Text(
+                                t(Str.onlineTranslate),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Muted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.widthIn(min = 54.dp, max = 82.dp),
+                            )
                             SelectChip(
                                 text = t(Str.engineGeminiAi),
                                 selected = prefs.translateEngine == TranslationEngine.GEMINI_AI,

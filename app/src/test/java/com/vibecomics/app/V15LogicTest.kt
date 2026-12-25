@@ -653,5 +653,34 @@ class V15LogicTest {
         assertEquals(setOf("c-extra-a", "c-extra-b"), chapters.drop(2).map { it.id }.toSet())
         assertTrue(chapters.drop(2).all { it.number.isBlank() })
     }
+
+    @Test
+    fun compareComicPathsAndBuildPagesKeepChaptersSeparatedAndNormalizeBackslashes() {
+        val rawNames = listOf(
+            "Ch10\\01.jpg",
+            "Ch1-Extra\\01.jpg",
+            "Ch1\\02.jpg",
+            "Ch1\\01.jpg",
+            "Ch2/01.jpg",
+        )
+        val sorted = rawNames.sortedWith { a, b -> com.vibecomics.app.data.compareComicPaths(a, b) }
+        assertEquals(
+            listOf(
+                "Ch1\\01.jpg",
+                "Ch1\\02.jpg",
+                "Ch1-Extra\\01.jpg",
+                "Ch2/01.jpg",
+                "Ch10\\01.jpg",
+            ),
+            sorted,
+        )
+        val (pages, chapters) = com.vibecomics.app.data.buildPages(sorted)
+        assertEquals(5, pages.size)
+        assertEquals(4, chapters.size)
+        assertEquals(listOf("Ch1", "Ch1-Extra", "Ch2", "Ch10"), chapters.map { it.title })
+        assertEquals(listOf(0, 2, 3, 4), chapters.map { it.startPage })
+        assertEquals(listOf("01.jpg", "02.jpg", "01.jpg", "01.jpg", "01.jpg"), pages.map { it.name })
+        assertEquals(listOf(0, 0, 1, 2, 3), pages.map { it.chapter })
+    }
 }
 

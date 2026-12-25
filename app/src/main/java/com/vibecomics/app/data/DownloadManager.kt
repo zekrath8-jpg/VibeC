@@ -175,14 +175,42 @@ class DownloadManager(context: Context) {
     fun exists(sourceId: String, mangaId: String, chapterId: String): Boolean =
         tasks.any { it.id == idFor(sourceId, mangaId, chapterId) }
 
-    private fun safeName(raw: String): String =
-        raw.replace(Regex("[^A-Za-z0-9._-]"), "_").take(40).ifBlank { "x" }
+    private fun safeName(raw: String): String {
+        val cleaned = raw.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        val base = cleaned.take(40).ifBlank { "x" }
+        return if (raw.length > 40) "${base}_${raw.hashCode().toUInt().toString(16)}" else base
+    }
 
     private fun dirFor(task: DownloadTask): File =
         File(root, safeName(task.sourceId) + "_" + safeName(task.mangaId) + "_" + safeName(task.chapterId))
 
     /** Folder that holds the downloaded page images (open it with the local reader). */
     fun readableDir(task: DownloadTask): String = dirFor(task).absolutePath
+
+    /**
+     * When [path] points to a downloaded chapter folder, returns ONLY the other downloaded chapters
+     * belonging to the same series in natural chapter order so prev/next never jumps to a different manga.
+     */
+    fun siblingsForPath(path: String): List<SiblingComic>? {
+        fun norm(p: String): String = runCatching { File(p).canonicalPath }.getOrElse {
+            runCatching { File(p).absolutePath }.getOrElse { p }
+        }
+        val target = norm(path)
+        val rootPath = norm(root.absolutePath).trimEnd('/') + "/"
+        if (!target.startsWith(rootPath)) return null
+        val done = tasks.filter { it.status == DownloadStatus.DONE }
+        val current = done.firstOrNull { norm(dirFor(it).absolutePath) == target } ?: return emptyList()
+        val seriesGroup = groupDownloadsBySeries(done)
+            .firstOrNull { it.sourceId == current.sourceId && it.mangaId == current.mangaId }
+            ?: return emptyList()
+        return seriesGroup.chapters.map { t ->
+            SiblingComic(
+                path = dirFor(t).absolutePath,
+                kind = com.vibecomics.app.core.ComicKind.FOLDER,
+                title = t.chapterLabel,
+            )
+        }
+    }
 
     private fun update(id: String, transform: (DownloadTask) -> DownloadTask) {
         mainScope.launch {

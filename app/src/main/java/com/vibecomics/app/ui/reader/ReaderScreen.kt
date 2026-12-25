@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -79,6 +80,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -224,7 +226,10 @@ fun ReaderScreen(
             else -> result.initialIndex
         }).coerceIn(0, total - 1)
         library.touch(request.path, result.title, request.kind, start, total)
-        val siblings = runCatching { findSiblings(request.path, request.kind) }.getOrDefault(emptyList())
+        val siblings = withContext(Dispatchers.IO) {
+            app.downloads.siblingsForPath(request.path)
+                ?: runCatching { findSiblings(request.path, request.kind) }.getOrDefault(emptyList())
+        }
         loaded = LoadedComic(result, start, siblings, siblingIndex(siblings, request.path))
     }
 
@@ -386,7 +391,8 @@ private fun ReaderStage(
 
     fun openSibling(target: SiblingComic?) {
         if (target == null) return
-        onOpenReader(ReaderRequest(target.path, target.kind, null, null))
+        val startAt = if (library.find(target.path)?.completed == true) 0 else null
+        onOpenReader(ReaderRequest(target.path, target.kind, startAt, null))
     }
 
     var chrome by remember { mutableStateOf(true) }
@@ -701,7 +707,7 @@ private fun ReaderStage(
         val ls = listState ?: return
         if (delta > 0) {
             val lastVisible = ls.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
-            if (lastVisible >= pageCount - 1) {
+            if (lastVisible >= pageCount - 1 && !ls.canScrollForward) {
                 openSibling(nextSibling)
                 return
             }
@@ -885,7 +891,7 @@ private fun ReaderStage(
                         contentPadding = PaddingValues(vertical = if (gaps) 6.dp else 0.dp),
                         verticalArrangement = Arrangement.spacedBy(if (gaps) (4 + gapSize * 6).dp else 0.dp),
                     ) {
-                        items(pageCount, key = { it }) { idx ->
+                        items(pageCount, key = { "$path#$it" }) { idx ->
                             VerticalPageItem(
                                 source = source,
                                 path = path,
@@ -922,8 +928,9 @@ private fun ReaderStage(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .statusBarsPadding()
-                    .padding(top = 54.dp, end = 14.dp)
-                    .size(28.dp)
+                    .padding(top = 54.dp, end = 6.dp)
+                    .minimumInteractiveComponentSize()
+                    .size(48.dp)
                     .clip(CircleShape)
                     .clickable { showNotes = true },
                 contentAlignment = Alignment.Center,
@@ -1059,7 +1066,7 @@ private fun ReaderStage(
                         .clip(RoundedCornerShape(22.dp))
                         .background(Brush.verticalGradient(listOf(Color(0xE6141422), Color(0xEB0A0A14))))
                         .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(22.dp))
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TopHudIcon(Icons.AutoMirrored.Rounded.ArrowBack, t(Str.goBack), onClick = onBack)
@@ -1191,7 +1198,9 @@ private fun ReaderStage(
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
+                                .minimumInteractiveComponentSize()
                                 .widthIn(min = 54.dp)
+                                .heightIn(min = 40.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(Color.White.copy(alpha = 0.06f))
                                 .border(1.dp, Line, RoundedCornerShape(12.dp))
@@ -1556,7 +1565,7 @@ private fun EndOfComicCard(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 FileNavButton(
                     icon = Icons.Rounded.ChevronLeft,
@@ -1564,15 +1573,16 @@ private fun EndOfComicCard(
                     name = prev?.title,
                     enabled = prev != null,
                     primary = false,
+                    modifier = Modifier.weight(1f),
                     onClick = onPrev,
                 )
-                Spacer(Modifier.weight(1f))
                 FileNavButton(
                     icon = Icons.Rounded.ChevronRight,
                     label = nextLabel,
                     name = next?.title,
                     enabled = next != null,
                     primary = true,
+                    modifier = Modifier.weight(1f),
                     onClick = onNext,
                 )
             }
@@ -1587,12 +1597,13 @@ private fun FileNavButton(
     name: String?,
     enabled: Boolean,
     primary: Boolean,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(16.dp)
     Row(
-        modifier = Modifier
-            .widthIn(max = 168.dp)
+        modifier = modifier
+            .heightIn(min = 48.dp)
             .clip(shape)
             .then(
                 if (primary && enabled) {

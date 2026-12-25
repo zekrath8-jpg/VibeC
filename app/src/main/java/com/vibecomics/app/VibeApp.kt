@@ -113,11 +113,13 @@ fun VibeApp() {
 
     val active = request
     if (active != null) {
-        ReaderScreen(
-            request = active,
-            onBack = { request = null },
-            onOpenReader = { request = it },
-        )
+        androidx.compose.runtime.key(active.path, active.kind, active.startName) {
+            ReaderScreen(
+                request = active,
+                onBack = { request = null },
+                onOpenReader = { request = it },
+            )
+        }
         return
     }
 

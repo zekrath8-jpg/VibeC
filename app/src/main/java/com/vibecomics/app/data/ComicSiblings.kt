@@ -40,6 +40,9 @@ fun findSiblings(path: String, kind: ComicKind): List<SiblingComic> {
 /** Index of [path] inside [siblings], or -1 when it is not listed. */
 fun siblingIndex(siblings: List<SiblingComic>, path: String): Int {
     if (siblings.isEmpty()) return -1
-    val target = runCatching { File(path).absolutePath }.getOrElse { path }
-    return siblings.indexOfFirst { runCatching { File(it.path).absolutePath }.getOrNull() == target }
+    fun norm(p: String): String = runCatching { File(p).canonicalPath }.getOrElse {
+        runCatching { File(p).absolutePath }.getOrElse { p }
+    }
+    val target = norm(path)
+    return siblings.indexOfFirst { norm(it.path) == target }
 }
