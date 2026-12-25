@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Soft halo behind the mark -->
+    <path android:pathData="M54,58m-27,0a27,27 0 1,0 54,0a27,27 0 1,0 -54,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54"
+                android:centerY="56"
+                android:gradientRadius="30"
+                android:type="radial">
+                <item android:color="#4D7C86FF" android:offset="0" />
+                <item android:color="#007C86FF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Left blade of the V: icy white page -->
+    <path android:pathData="M33,29 L45.5,29 L57,66.5 L51,84 L27,45 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="52"
+                android:endY="84"
+                android:startX="30"
+                android:startY="29"
+                android:type="linear">
+                <item android:color="#FFFFFFFF" android:offset="0" />
+                <item android:color="#FFDDE6FF" android:offset="0.45" />
+                <item android:color="#FF9FE8FF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Right blade of the V: indigo page -->
+    <path android:pathData="M62.5,29 L75,29 L81,45 L57,84 L51,66.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="72"
+                android:endY="84"
+                android:startX="70"
+                android:startY="29"
+                android:type="linear">
+                <item android:color="#FFFFFFFF" android:offset="0" />
+                <item android:color="#FFB9C0FF" android:offset="0.45" />
+                <item android:color="#FF6C77FF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Fold highlight on the spine -->
+    <path
+        android:fillColor="#40FFFFFF"
+        android:pathData="M54,36 L57,66.5 L51,84 L49.5,84 L54.5,66.5 Z" />
+    <!-- Comic panel lines on the left page -->
+    <path
+        android:fillColor="#4D4F58EA"
+        android:pathData="M39,38 L43,38 L50.5,63 L49,67.5 Z" />
+    <path
+        android:fillColor="#334F58EA"
+        android:pathData="M33.5,46 L37.5,46 L44,68 L41.5,73 Z" />
+    <!-- Comic panel lines on the right page -->
+    <path
+        android:fillColor="#406C77FF"
+        android:pathData="M69,38 L65,38 L57.5,63 L59,67.5 Z" />
+    <path
+        android:fillColor="#266C77FF"
+        android:pathData="M74.5,46 L70.5,46 L64,68 L66.5,73 Z" />
+    <!-- Spine gem -->
+    <path
+        android:pathData="M54,48 L58.5,54 L54,60 L49.5,54 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="58.5"
+                android:endY="60"
+                android:startX="49.5"
+                android:startY="48"
+                android:type="linear">
+                <item android:color="#FFFFFFFF" android:offset="0" />
+                <item android:color="#FFFFD9A0" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Spark -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M73,20 L74.6,24.4 L79,26 L74.6,27.6 L73,32 L71.4,27.6 L67,26 L71.4,24.4 Z" />
+    <path
+        android:fillColor="#CCB9C0FF"
+        android:pathData="M29,23 L30,25.6 L32.6,26.6 L30,27.6 L29,30.2 L28,27.6 L25.4,26.6 L28,25.6 Z" />
+</vector>
